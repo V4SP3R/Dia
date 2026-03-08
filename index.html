@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌹 Flor do Amor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Dancing+Script:wght@400;700&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────── */
+:root{
+  --r0:#fff0f5;--r1:#fbbcd0;--r2:#f07095;--r3:#e8436a;--r4:#c0174a;--r5:#9b0b3a;--r6:#5a0020;
+  --gold:#f0c080;--leaf:#3a6e20;--leaf2:#5a9a30;
+  --cream:#fff8f9;
+  --petal-w:130px;--petal-h:200px;--petal-inner-w:88px;--petal-inner-h:136px;
+  --center-d:170px;
+}
+
+/* ── RESET ──────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:'Jost',sans-serif;
+  background:radial-gradient(ellipse 120% 80% at 50% 40%,#ffe4ef 0%,#ffd0e4 40%,#ffb8d4 70%,#f090b8 100%);
+  cursor:none;
+  user-select:none;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--r4);border-radius:2px}
+
+/* ── LOADER ─────────────────────────── */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(ellipse at center,var(--r5),var(--r6));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;
+  transition:opacity 1s ease,visibility 1s ease;
+}
+#loader.out{opacity:0;visibility:hidden}
+.lb-flower{position:relative;width:100px;height:100px}
+.lb-p{
+  position:absolute;width:28px;height:48px;
+  left:calc(50% - 14px);top:calc(50% - 48px);
+  transform-origin:14px 48px;
+  transform:rotate(calc(var(--i)*60deg));
+  animation:lbBloom 1.8s cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay:calc(var(--i)*0.12s + 0.2s);
+}
+.lb-p::before{
+  content:'';display:block;width:100%;height:100%;
+  background:linear-gradient(to bottom,#ffc0d0,#e8436a);
+  border-radius:50% 50% 30% 30% / 60% 60% 30% 30%;
+  box-shadow:0 4px 12px rgba(155,11,58,.4);
+}
+@keyframes lbBloom{from{transform:rotate(calc(var(--i)*60deg)) scaleY(0);opacity:0}to{opacity:1}}
+.lb-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:34px;height:34px;background:linear-gradient(135deg,var(--gold),var(--r4));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+  animation:lbPop .5s ease 1s both;
+  box-shadow:0 0 20px rgba(155,11,58,.5);
+}
+@keyframes lbPop{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+.lb-txt{
+  font-family:'Dancing Script',cursive;font-size:1.4rem;color:rgba(255,255,255,.8);
+  animation:lbFade 1s ease .4s both;
+}
+@keyframes lbFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CANVAS ─────────────────────────── */
+#canvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.6}
+
+/* ── CURSOR ─────────────────────────── */
+#cdot{position:fixed;width:10px;height:10px;background:var(--r3);border-radius:50%;
+  pointer-events:none;z-index:9990;transform:translate(-50%,-50%);transition:transform .15s,background .3s}
+#cring{position:fixed;width:32px;height:32px;border:1.5px solid var(--r3);border-radius:50%;
+  pointer-events:none;z-index:9989;transform:translate(-50%,-50%);
+  transition:width .3s,height .3s,border-color .3s;opacity:.7}
+
+/* ── MAIN SCENE ─────────────────────── */
+#main{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:1;
+}
+
+/* ── FLOWER STAGE ───────────────────── */
+#flower-stage{
+  position:relative;
+  width:540px;height:540px;
+  transform-origin:center center;
+}
+
+/* ── STEM ───────────────────────────── */
+.stem{
+  position:absolute;
+  left:50%;bottom:0;
+  width:10px;height:80px;
+  transform:translateX(-50%);
+  background:linear-gradient(to bottom,var(--leaf),var(--leaf2));
+  border-radius:5px;
+  transform-origin:top center;
+  animation:stemGrow .6s ease .2s both;
+}
+@keyframes stemGrow{from{height:0;opacity:0}to{height:80px;opacity:1}}
+
+/* ── LEAVES ─────────────────────────── */
+.leaf{
+  position:absolute;
+  width:80px;height:44px;
+  bottom:22px;
+  border-radius:50% 0 50% 0;
+  background:linear-gradient(135deg,var(--leaf2),var(--leaf));
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.15);
+  animation:leafSpread .7s ease .6s both;
+}
+.leaf-l{
+  left:calc(50% - 90px);
+  transform:rotate(-30deg);transform-origin:right center;
+}
+.leaf-r{
+  right:calc(50% - 90px);
+  transform:rotate(30deg) scaleX(-1);transform-origin:left center;
+}
+@keyframes leafSpread{from{transform:rotate(-30deg) scaleX(0);opacity:0}to{opacity:1}}
+.leaf-r{animation-name:leafSpreadR}
+@keyframes leafSpreadR{from{transform:rotate(30deg) scaleX(0);opacity:0}to{transform:rotate(30deg) scaleX(-1);opacity:1}}
+
+/* vein on leaf */
+.leaf::after{
+  content:'';position:absolute;top:50%;left:10%;width:75%;height:1px;
+  background:rgba(255,255,255,.35);transform:translateY(-50%);
+}
+
+/* ── PETAL ARMS ─────────────────────── */
+.petal-arm{
+  position:absolute;
+  left:calc(50% - var(--petal-w)/2);
+  top:calc(50% - var(--petal-h));
+  width:var(--petal-w);height:var(--petal-h);
+  transform-origin:calc(var(--petal-w)/2) var(--petal-h);
+  transform:rotate(calc(var(--i)*60deg));
+  z-index:2;
+}
+.petal-arm.inner{
+  --petal-w:var(--petal-inner-w);
+  --petal-h:var(--petal-inner-h);
+  left:calc(50% - var(--petal-inner-w)/2);
+  top:calc(50% - var(--petal-inner-h));
+  transform-origin:calc(var(--petal-inner-w)/2) var(--petal-inner-h);
+  transform:rotate(calc(var(--i)*60deg + 30deg));
+  z-index:1;
+  pointer-events:none;
+}
+
+/* ── PETAL VISUAL ───────────────────── */
+.petal-vis{
+  width:100%;height:100%;
+  clip-path:path('M 65 6 C 106 20 126 78 65 200 C 4 78 24 20 65 6 Z');
+  background:linear-gradient(to bottom, #ffcede 0%, #f07095 40%, #c0174a 80%, #8a0830 100%);
+  box-shadow:0 8px 30px rgba(155,11,58,.35);
+  transition:filter .35s,transform .35s;
+  position:relative;overflow:hidden;
+  animation:petalBloom .9s cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay:calc(var(--i)*0.11s + 1s);
+  cursor:pointer;
+}
+.petal-vis::before{
+  content:'';position:absolute;top:0;left:18%;width:30%;height:80%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.3),transparent);
+  border-radius:50%;filter:blur(4px);
+}
+/* center vein */
+.petal-vis::after{
+  content:'';position:absolute;top:5%;left:50%;width:1.5px;height:80%;
+  background:rgba(255,255,255,.22);transform:translateX(-50%);
+}
+@keyframes petalBloom{
+  from{clip-path:path('M 65 200 C 66 200 66 200 65 200 C 64 200 64 200 65 200 Z');opacity:0}
+  to{clip-path:path('M 65 6 C 106 20 126 78 65 200 C 4 78 24 20 65 6 Z');opacity:1}
+}
+.petal-arm:hover .petal-vis{
+  filter:brightness(1.15) saturate(1.25);
+  transform:scale(1.04);
+}
+.petal-arm:active .petal-vis{transform:scale(.97)}
+
+/* inner petals darker */
+.petal-arm.inner .petal-vis{
+  clip-path:path('M 44 4 C 72 14 86 52 44 136 C 2 52 16 14 44 4 Z');
+  background:linear-gradient(to bottom,#e8436a 0%,#9b0b3a 50%,#5a0020 100%);
+  animation-delay:calc(var(--i)*0.09s + 0.85s);
+}
+@keyframes innerBloom{
+  from{clip-path:path('M 44 136 C 44 136 44 136 44 136 C 44 136 44 136 44 136 Z');opacity:0}
+  to{clip-path:path('M 44 4 C 72 14 86 52 44 136 C 2 52 16 14 44 4 Z');opacity:1}
+}
+.petal-arm.inner .petal-vis{animation-name:innerBloom}
+
+/* ── PETAL LABEL ────────────────────── */
+.petal-label{
+  position:absolute;
+  top:30%;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.3rem;
+  pointer-events:none;z-index:3;
+}
+.petal-icon{font-size:1.8rem;filter:drop-shadow(0 2px 6px rgba(0,0,0,.2));animation:iconBob 3s ease-in-out infinite;animation-delay:calc(var(--i)*0.4s)}
+.petal-name{font-family:'Dancing Script',cursive;font-size:.95rem;color:white;text-shadow:0 1px 4px rgba(0,0,0,.3);letter-spacing:.5px;white-space:nowrap}
+@keyframes iconBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ── STAMENS ─────────────────────────  */
+.stamens{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:0;height:0;z-index:3;pointer-events:none;
+  animation:stamensAppear .4s ease 1.8s both;
+}
+@keyframes stamensAppear{from{opacity:0}to{opacity:1}}
+.stamen{
+  position:absolute;
+  width:2px;height:calc(var(--center-d)/2 + 18px);
+  background:linear-gradient(to top,transparent,rgba(255,220,150,.6));
+  transform-origin:bottom center;
+  transform:rotate(calc(var(--i)*30deg)) translateX(-1px);
+  bottom:0;left:0;
+}
+.stamen::after{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:6px;height:6px;border-radius:50%;
+  background:radial-gradient(var(--gold),#e8a030);
+  box-shadow:0 0 6px rgba(240,192,128,.8);
+}
+
+/* ── CENTER CIRCLE ──────────────────── */
+#center{
+  position:absolute;top:50%;left:50%;
+  width:var(--center-d);height:var(--center-d);
+  transform:translate(-50%,-50%);
+  z-index:10;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#ff9ab8,var(--r4) 55%,var(--r5));
+  box-shadow:
+    0 0 0 4px rgba(255,255,255,.25),
+    0 0 0 8px rgba(232,67,106,.2),
+    0 0 40px rgba(155,11,58,.5),
+    0 0 80px rgba(155,11,58,.25),
+    inset 0 10px 30px rgba(255,255,255,.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;
+  animation:centerAppear .8s cubic-bezier(.34,1.56,.64,1) 1.7s both;
+  cursor:default;
+}
+@keyframes centerAppear{from{transform:translate(-50%,-50%) scale(0);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.center-glow{
+  position:absolute;inset:-20px;border-radius:50%;
+  background:radial-gradient(rgba(232,67,106,.3),transparent 70%);
+  animation:glowPulse 2.5s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+.center-heart{font-size:1.8rem;animation:heartBeat 1.4s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,150,180,.8))}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}}
+.center-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:white;text-shadow:0 2px 10px rgba(0,0,0,.3);text-align:center;line-height:1.1}
+.center-sub{font-family:'Dancing Script',cursive;font-size:.85rem;color:rgba(255,255,255,.8);text-align:center}
+
+/* ── HINT ───────────────────────────── */
+#hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  font-family:'Jost';font-weight:200;font-size:.75rem;letter-spacing:3px;
+  text-transform:uppercase;color:rgba(155,11,58,.6);
+  animation:hintFade 1s ease 2.5s both,hintPulse 3s ease 3.5s infinite;
+  white-space:nowrap;
+}
+@keyframes hintFade{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes hintPulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ── PANELS ─────────────────────────── */
+.panel{
+  position:fixed;inset:0;z-index:500;
+  clip-path:circle(0% at var(--ox,50%) var(--oy,50%));
+  transition:clip-path .65s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;
+  align-items:center;
+}
+.panel.open{clip-path:circle(150% at var(--ox,50%) var(--oy,50%))}
+
+/* panel close btn */
+.panel-close{
+  position:sticky;top:1.5rem;margin-left:auto;margin-right:2rem;align-self:flex-end;
+  width:48px;height:48px;border-radius:50%;border:none;
+  background:rgba(155,11,58,.15);backdrop-filter:blur(10px);
+  color:var(--r5);font-size:1.3rem;cursor:pointer;
+  box-shadow:0 4px 20px rgba(0,0,0,.1);
+  transition:background .3s,transform .3s;z-index:10;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.panel-close:hover{background:var(--r4);color:white;transform:scale(1.1) rotate(90deg)}
+
+/* panel header */
+.panel-header{text-align:center;padding:1rem 2rem 2rem;width:100%}
+.panel-eyebrow{font-family:'Jost';font-weight:200;letter-spacing:4px;text-transform:uppercase;font-size:.75rem;color:var(--text-light,var(--r4));margin-bottom:.5rem}
+.panel-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(2.5rem,6vw,5rem);font-weight:300;color:var(--r5);line-height:1}
+.panel-title strong{font-style:normal;font-weight:700}
+.panel-divider{width:60px;height:2px;margin:.8rem auto 0;background:linear-gradient(90deg,transparent,var(--r3),transparent)}
+
+/* ── PANEL: FLORES ──────────────────── */
+#panel-flores{background:linear-gradient(160deg,#fff0f5 0%,#fde8ef 50%,#ffd5e8 100%)}
+.flowers-row{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:2rem;
+  padding:1rem 2rem 4rem;width:100%;max-width:1000px;
+}
+.fc{perspective:900px;cursor:pointer;flex:1 1 200px;max-width:230px}
+.fc-inner{
+  height:300px;transform-style:preserve-3d;
+  transition:transform .8s cubic-bezier(.45,.05,.55,.95);border-radius:22px;
+}
+.fc:hover .fc-inner{transform:rotateY(180deg)}
+.fc-front,.fc-back{
+  position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;
+}
+.fc-front{background:white;box-shadow:0 15px 40px rgba(155,11,58,.12);border:1px solid rgba(232,67,106,.08)}
+.fc-back{background:linear-gradient(160deg,var(--r3),var(--r5));transform:rotateY(180deg);color:white}
+.fc-back p{font-family:'Dancing Script',cursive;font-size:1.3rem;text-align:center;line-height:1.5}
+.fc svg{animation:fSway 3.5s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(155,11,58,.2))}
+.fc:nth-child(2) svg{animation-delay:.7s}.fc:nth-child(3) svg{animation-delay:1.4s}.fc:nth-child(4) svg{animation-delay:2.1s}
+@keyframes fSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.fc-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.4rem;color:var(--r4);margin-top:.5rem}
+
+/* ── PANEL: URSINHOS ────────────────── */
+#panel-ursinhos{background:linear-gradient(160deg,#fff5f8,#fff0f5,#ffe8ef)}
+.bears-row{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;padding:1rem 2rem 4rem}
+.bu{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.bu-anim{animation:buFloat 3s ease-in-out infinite;filter:drop-shadow(0 15px 25px rgba(155,11,58,.25))}
+.bu:nth-child(2) .bu-anim{animation-delay:.7s;animation-name:buFloat2}
+.bu:nth-child(3) .bu-anim{animation-delay:1.4s}
+@keyframes buFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-18px) rotate(2deg)}}
+@keyframes buFloat2{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-22px) scale(1.03)}}
+.bu-shadow{width:100px;height:16px;background:radial-gradient(ellipse,rgba(155,11,58,.2),transparent 70%);animation:buShadow 3s ease-in-out infinite;margin-top:-8px}
+.bu:nth-child(2) .bu-shadow{animation-delay:.7s}
+@keyframes buShadow{0%,100%{transform:scaleX(1);opacity:.4}50%{transform:scaleX(.65);opacity:.15}}
+.bu-tag{background:linear-gradient(135deg,var(--r3),var(--r5));color:white;font-family:'Dancing Script',cursive;font-size:1.3rem;padding:.4rem 1.4rem;border-radius:100px;box-shadow:0 6px 20px rgba(155,11,58,.3)}
+
+/* ── PANEL: COKE ────────────────────── */
+#panel-coke{background:linear-gradient(180deg,#e8436a,#c0174a 40%,#9b0b3a 70%,#5a0020)}
+#panel-coke .panel-title{color:rgba(255,255,255,.9)}
+#panel-coke .panel-eyebrow{color:rgba(255,255,255,.45)}
+#panel-coke .panel-divider{background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)}
+.bottles-row{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;padding:1rem 2rem 4rem;perspective:1000px}
+.btl{display:flex;flex-direction:column;align-items:center;gap:1rem;transform-style:preserve-3d}
+.btl-anim{animation:btlRock 5s ease-in-out infinite;filter:drop-shadow(0 25px 40px rgba(0,0,0,.4))}
+.btl:nth-child(2) .btl-anim{animation-delay:1.2s;animation-name:btlRock2}
+.btl:nth-child(3) .btl-anim{animation-delay:2.4s}
+@keyframes btlRock{0%,100%{transform:rotateY(-15deg) rotateX(4deg)}50%{transform:rotateY(15deg) rotateX(-4deg) translateY(-12px)}}
+@keyframes btlRock2{0%,100%{transform:rotateY(0) rotateX(-4deg) translateY(-6px)}50%{transform:rotateY(0) rotateX(4deg) translateY(6px)}}
+.btl-tag{font-family:'Dancing Script',cursive;font-size:1.4rem;color:rgba(255,255,255,.9);text-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+/* ── PANEL: APELIDOS ────────────────── */
+#panel-apelidos{background:radial-gradient(ellipse at center,var(--r4),var(--r6))}
+#panel-apelidos .panel-title{color:white}
+#panel-apelidos .panel-eyebrow{color:rgba(255,255,255,.45)}
+#panel-apelidos .panel-divider{background:linear-gradient(90deg,transparent,rgba(240,192,128,.7),transparent)}
+.nicks-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;padding:1rem 2rem 4rem;max-width:800px}
+.np{
+  background:rgba(255,255,255,.1);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.2);border-radius:100px;
+  padding:.7rem 1.8rem;font-family:'Dancing Script',cursive;font-size:1.7rem;
+  color:white;text-shadow:0 2px 6px rgba(0,0,0,.15);
+  cursor:default;transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 6px 24px rgba(0,0,0,.12);position:relative;overflow:hidden;
+}
+.np::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);border-radius:100px}
+.np:hover{transform:translateY(-8px) scale(1.07);background:rgba(255,255,255,.2);box-shadow:0 20px 50px rgba(0,0,0,.2);border-color:rgba(240,192,128,.4)}
+
+/* ── PANEL: CARTA ───────────────────── */
+#panel-carta{background:radial-gradient(ellipse at 50% 40%,#fff0f5,#fde8ef)}
+.letter-wrap{padding:1rem 2rem 4rem;display:flex;justify-content:center;width:100%}
+.letter{max-width:620px;width:100%;background:white;border-radius:4px 4px 14px 14px;padding:3.5rem;
+  box-shadow:0 2px 0 rgba(155,11,58,.07),0 6px 0 rgba(155,11,58,.05),0 30px 70px rgba(155,11,58,.12);
+  border:1px solid rgba(155,11,58,.07);transform:rotate(-.5deg);transition:transform .4s}
+.letter:hover{transform:rotate(0)}
+.letter::before{content:'';position:absolute;inset:3.5rem;background:repeating-linear-gradient(transparent,transparent 34px,rgba(232,67,106,.05) 34px,rgba(232,67,106,.05) 35px);pointer-events:none}
+.letter-seal{width:54px;height:54px;background:linear-gradient(135deg,var(--r3),var(--r5));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 2rem;box-shadow:0 6px 20px rgba(155,11,58,.35);animation:sealSpin 5s ease-in-out infinite;position:relative;z-index:1}
+@keyframes sealSpin{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.04)}}
+.letter-body{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;line-height:1.95;color:#555;text-align:center;position:relative;z-index:1}
+.letter-body strong{font-style:normal;font-weight:700;color:var(--r4)}
+.letter-sig{font-family:'Dancing Script',cursive;font-size:2rem;color:var(--r3);text-align:right;margin-top:1.5rem;position:relative;z-index:1}
+
+/* ── PANEL: CORAÇÕES ────────────────── */
+#panel-coracoes{background:linear-gradient(160deg,#fff5f8,#fde8ef,#fff5f8)}
+.hearts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;padding:1rem 2rem 4rem;max-width:600px;width:100%}
+.ht{background:white;border-radius:20px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;
+  box-shadow:0 4px 16px rgba(155,11,58,.08);border:1px solid rgba(155,11,58,.05);
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+.ht::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--r3),var(--r5));opacity:0;transition:opacity .4s;border-radius:20px}
+.ht:hover{transform:translateY(-8px) scale(1.05);box-shadow:0 20px 50px rgba(155,11,58,.2)}
+.ht:hover::before{opacity:1}
+.ht:hover .hi{filter:drop-shadow(0 0 16px rgba(255,255,255,.6))}
+.ht:hover .hl{color:white}
+.hi{font-size:3rem;position:relative;z-index:1;animation:hPulse 2s ease-in-out infinite;transition:filter .4s}
+.ht:nth-child(2) .hi{animation-delay:.3s}.ht:nth-child(3) .hi{animation-delay:.6s}
+.ht:nth-child(4) .hi{animation-delay:.9s}.ht:nth-child(5) .hi{animation-delay:1.2s}.ht:nth-child(6) .hi{animation-delay:1.5s}
+@keyframes hPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.hl{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:var(--r4);position:relative;z-index:1;transition:color .4s}
+
+/* ── PETAL BURST ────────────────────── */
+.burst{position:fixed;pointer-events:none;z-index:9000;font-size:1.2rem;animation:burstGo .8s ease-out forwards}
+@keyframes burstGo{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.2) rotate(var(--tr))}}
+
+/* ── RESPONSIVE ─────────────────────── */
+@media(max-width:600px){
+  :root{--petal-w:100px;--petal-h:155px;--petal-inner-w:68px;--petal-inner-h:105px;--center-d:130px}
+  #flower-stage{width:400px;height:400px}
+  .bears-row{gap:1.5rem}
+}
+@media(max-width:400px){
+  :root{--petal-w:82px;--petal-h:128px;--petal-inner-w:56px;--petal-inner-h:88px;--center-d:110px}
+  #flower-stage{width:330px;height:330px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOADER ── -->
+<div id="loader">
+  <div class="lb-flower">
+    <div class="lb-p" style="--i:0"></div><div class="lb-p" style="--i:1"></div>
+    <div class="lb-p" style="--i:2"></div><div class="lb-p" style="--i:3"></div>
+    <div class="lb-p" style="--i:4"></div><div class="lb-p" style="--i:5"></div>
+    <div class="lb-center">💕</div>
+  </div>
+  <p class="lb-txt">Florescendo para você…</p>
+</div>
+
+<!-- ── CANVAS ── -->
+<canvas id="canvas"></canvas>
+
+<!-- ── CURSOR ── -->
+<div id="cdot"></div><div id="cring"></div>
+
+<!-- ── MAIN ── -->
+<div id="main">
+  <div id="flower-stage">
+
+    <!-- Stem + Leaves -->
+    <div class="stem"></div>
+    <div class="leaf leaf-l"></div>
+    <div class="leaf leaf-r"></div>
+
+    <!-- OUTER PETALS (clickable) -->
+    <div class="petal-arm outer" style="--i:0" data-panel="flores">
+      <div class="petal-vis">
+        <div class="petal-label"><span class="petal-icon">🌷</span><span class="petal-name">Flores</span></div>
+      </div>
+    </div>
+    <div class="petal-arm outer" style="--i:1" data-panel="ursinhos">
+      <div class="petal-vis">
+        <div class="petal-label"><span class="petal-icon">🧸</span><span class="petal-name">Ursinhos</span></div>
+      </div>
+    </div>
+    <div class="petal-arm outer" style="--i:2" data-panel="coke">
+      <div class="petal-vis">
+        <div class="petal-label"><span class="petal-icon">🥤</span><span class="petal-name">Coca-Cola</span></div>
+      </div>
+    </div>
+    <div class="petal-arm outer" style="--i:3" data-panel="carta">
+      <div class="petal-vis">
+        <div class="petal-label"><span class="petal-icon">💌</span><span class="petal-name">Carta</span></div>
+      </div>
+    </div>
+    <div class="petal-arm outer" style="--i:4" data-panel="apelidos">
+      <div class="petal-vis">
+        <div class="petal-label"><span class="petal-icon">💕</span><span class="petal-name">Apelidos</span></div>
+      </div>
+    </div>
+    <div class="petal-arm outer" style="--i:5" data-panel="coracoes">
+      <div class="petal-vis">
+        <div class="petal-label"><span class="petal-icon">💝</span><span class="petal-name">Corações</span></div>
+      </div>
+    </div>
+
+    <!-- INNER PETALS (decorative) -->
+    <div class="petal-arm inner" style="--i:0"><div class="petal-vis"></div></div>
+    <div class="petal-arm inner" style="--i:1"><div class="petal-vis"></div></div>
+    <div class="petal-arm inner" style="--i:2"><div class="petal-vis"></div></div>
+    <div class="petal-arm inner" style="--i:3"><div class="petal-vis"></div></div>
+    <div class="petal-arm inner" style="--i:4"><div class="petal-vis"></div></div>
+    <div class="petal-arm inner" style="--i:5"><div class="petal-vis"></div></div>
+
+    <!-- STAMENS -->
+    <div class="stamens">
+      <div class="stamen" style="--i:0"></div><div class="stamen" style="--i:1"></div>
+      <div class="stamen" style="--i:2"></div><div class="stamen" style="--i:3"></div>
+      <div class="stamen" style="--i:4"></div><div class="stamen" style="--i:5"></div>
+      <div class="stamen" style="--i:6"></div><div class="stamen" style="--i:7"></div>
+      <div class="stamen" style="--i:8"></div><div class="stamen" style="--i:9"></div>
+      <div class="stamen" style="--i:10"></div><div class="stamen" style="--i:11"></div>
+    </div>
+
+    <!-- CENTER -->
+    <div id="center">
+      <div class="center-glow"></div>
+      <span class="center-heart">❤️</span>
+      <div class="center-title">Para<br>Você</div>
+      <div class="center-sub">Mozinhos 💕</div>
+    </div>
+
+  </div><!-- end flower-stage -->
+
+  <p id="hint">✦ clique em uma pétala ✦</p>
+</div><!-- end main -->
+
+
+<!-- ════════════════════════════════════
+     CONTENT PANELS
+═════════════════════════════════════ -->
+
+<!-- FLORES -->
+<div class="panel" id="panel-flores">
+  <button class="panel-close" onclick="closePanel('flores')">✕</button>
+  <div class="panel-header">
+    <p class="panel-eyebrow">✦ jardim eterno ✦</p>
+    <h2 class="panel-title">Um Jardim <strong>Para Você</strong> 🌸</h2>
+    <div class="panel-divider"></div>
+  </div>
+  <div class="flowers-row">
+    <!-- Tulipa -->
+    <div class="fc"><div class="fc-inner">
+      <div class="fc-front">
+        <svg width="90" height="120" viewBox="0 0 100 130">
+          <line x1="50" y1="95" x2="48" y2="130" stroke="#4a7a2c" stroke-width="4" stroke-linecap="round"/>
+          <path d="M49 112 Q28 98 32 78 Q44 96 49 112Z" fill="#5a9030"/><path d="M49 108 Q72 94 68 74 Q56 92 49 108Z" fill="#6aaa40"/>
+          <ellipse cx="50" cy="58" rx="13" ry="36" fill="#ff9ec4"/>
+          <ellipse cx="34" cy="63" rx="12" ry="30" fill="#ff6b9d" transform="rotate(-16,34,63)"/>
+          <ellipse cx="66" cy="63" rx="12" ry="30" fill="#ff6b9d" transform="rotate(16,66,63)"/>
+          <ellipse cx="24" cy="70" rx="10" ry="24" fill="#ff85b0" transform="rotate(-29,24,70)"/>
+          <ellipse cx="76" cy="70" rx="10" ry="24" fill="#ff85b0" transform="rotate(29,76,70)"/>
+          <ellipse cx="50" cy="50" rx="9" ry="14" fill="#d42060"/>
+          <ellipse cx="50" cy="46" rx="5" ry="7" fill="#ffd700" opacity=".9"/>
+        </svg>
+        <div class="fc-name">Tulipa 🌷</div>
+      </div>
+      <div class="fc-back"><p>Delicada, vibrante e completamente única — assim como você. 🌷</p></div>
+    </div></div>
+    <!-- Rosa -->
+    <div class="fc"><div class="fc-inner">
+      <div class="fc-front">
+        <svg width="90" height="120" viewBox="0 0 100 130">
+          <path d="M50 88 Q44 110 50 130" stroke="#4a7a2c" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M50 102 Q24 90 27 68 Q42 84 50 102Z" fill="#5a9030"/>
+          <path d="M50 97 Q76 85 73 63 Q58 79 50 97Z" fill="#6aaa40"/>
+          <path d="M50 86 Q18 74 16 48 Q34 58 50 86Z" fill="#e8436a"/><path d="M50 86 Q82 74 84 48 Q66 58 50 86Z" fill="#e8436a"/>
+          <path d="M50 86 Q28 63 30 33 Q44 54 50 86Z" fill="#d4325a"/><path d="M50 86 Q72 63 70 33 Q56 54 50 86Z" fill="#d4325a"/>
+          <path d="M50 76 Q27 64 29 44 Q42 58 50 76Z" fill="#e85a7a"/><path d="M50 76 Q73 64 71 44 Q58 58 50 76Z" fill="#e85a7a"/>
+          <ellipse cx="50" cy="56" rx="11" ry="13" fill="#c0174a"/>
+          <ellipse cx="50" cy="52" rx="7" ry="9" fill="#9b0b3a"/><ellipse cx="50" cy="49" rx="4" ry="5" fill="#5a0018"/>
+        </svg>
+        <div class="fc-name">Rosa 🌹</div>
+      </div>
+      <div class="fc-back"><p>Uma rosa que nunca murcha, assim como o meu amor por você. 🌹</p></div>
+    </div></div>
+    <!-- Lírio -->
+    <div class="fc"><div class="fc-inner">
+      <div class="fc-front">
+        <svg width="90" height="120" viewBox="0 0 100 130">
+          <line x1="50" y1="88" x2="50" y2="130" stroke="#4a7a2c" stroke-width="4"/>
+          <path d="M50 115 Q28 100 24 78 Q40 94 50 115Z" fill="#5a9030"/><path d="M50 110 Q72 95 76 73 Q60 89 50 110Z" fill="#6aaa40"/>
+          <path d="M50 88 L36 34 Q50 54 50 88Z" fill="#ffd5e8" stroke="#e8436a" stroke-width=".7"/>
+          <path d="M50 88 L64 34 Q50 54 50 88Z" fill="#ffd5e8" stroke="#e8436a" stroke-width=".7"/>
+          <path d="M50 88 L12 62 Q36 62 50 88Z" fill="#ff8fb5" stroke="#d4325a" stroke-width=".7"/>
+          <path d="M50 88 L88 62 Q64 62 50 88Z" fill="#ff8fb5" stroke="#d4325a" stroke-width=".7"/>
+          <path d="M50 88 L18 84 Q36 76 50 88Z" fill="#ffa8c8"/>
+          <path d="M50 88 L82 84 Q64 76 50 88Z" fill="#ffa8c8"/>
+          <line x1="50" y1="86" x2="50" y2="56" stroke="#f4c2a1" stroke-width="1.8"/>
+          <circle cx="50" cy="54" r="4" fill="#f9c74f"/>
+          <line x1="50" y1="86" x2="39" y2="62" stroke="#f4c2a1" stroke-width="1.4"/><circle cx="37" cy="60" r="3" fill="#f9c74f"/>
+          <line x1="50" y1="86" x2="61" y2="62" stroke="#f4c2a1" stroke-width="1.4"/><circle cx="63" cy="60" r="3" fill="#f9c74f"/>
+        </svg>
+        <div class="fc-name">Lírio 🌸</div>
+      </div>
+      <div class="fc-back"><p>Gracioso como você, que ilumina cada espaço que entra. ✨</p></div>
+    </div></div>
+    <!-- Girassol -->
+    <div class="fc"><div class="fc-inner">
+      <div class="fc-front">
+        <svg width="90" height="120" viewBox="0 0 100 130">
+          <line x1="50" y1="80" x2="50" y2="130" stroke="#4a7a2c" stroke-width="5"/>
+          <path d="M50 110 Q18 98 16 74 Q38 90 50 110Z" fill="#5a9030"/>
+          <path d="M50 105 Q82 93 84 69 Q62 85 50 105Z" fill="#6aaa40"/>
+          <g fill="#f9c74f" stroke="#e8b030" stroke-width=".4">
+            <ellipse cx="50" cy="22" rx="7" ry="17"/><ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(30,50,50)"/>
+            <ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(60,50,50)"/><ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(90,50,50)"/>
+            <ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(120,50,50)"/><ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(150,50,50)"/>
+            <ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(180,50,50)"/><ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(210,50,50)"/>
+            <ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(240,50,50)"/><ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(270,50,50)"/>
+            <ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(300,50,50)"/><ellipse cx="50" cy="22" rx="7" ry="17" transform="rotate(330,50,50)"/>
+          </g>
+          <circle cx="50" cy="50" r="17" fill="#6b2f0f"/><circle cx="50" cy="50" r="13" fill="#7a3510" opacity=".6"/>
+          <g fill="#3a1a05" opacity=".8">
+            <circle cx="50" cy="43" r="1.7"/><circle cx="44" cy="45" r="1.7"/><circle cx="56" cy="45" r="1.7"/>
+            <circle cx="41" cy="50" r="1.7"/><circle cx="50" cy="50" r="1.7"/><circle cx="59" cy="50" r="1.7"/>
+            <circle cx="44" cy="55" r="1.7"/><circle cx="56" cy="55" r="1.7"/>
+          </g>
+        </svg>
+        <div class="fc-name">Girassol 🌻</div>
+      </div>
+      <div class="fc-back"><p>Você é meu girassol — sempre me trazendo calor, luz e alegria. ☀️</p></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- URSINHOS -->
+<div class="panel" id="panel-ursinhos">
+  <button class="panel-close" onclick="closePanel('ursinhos')">✕</button>
+  <div class="panel-header">
+    <p class="panel-eyebrow">✦ nossos ursinhos ✦</p>
+    <h2 class="panel-title">Ursinhos de <strong>Pelúcia</strong> 🧸</h2>
+    <div class="panel-divider"></div>
+  </div>
+  <div class="bears-row">
+    <div class="bu">
+      <div class="bu-anim">
+        <svg width="140" height="165" viewBox="0 0 160 190">
+          <ellipse cx="80" cy="132" rx="54" ry="58" fill="#d4a07a"/><ellipse cx="80" cy="138" rx="34" ry="36" fill="#ecc8a0"/>
+          <circle cx="80" cy="65" r="44" fill="#d4a07a"/>
+          <circle cx="44" cy="30" r="18" fill="#c89068"/><circle cx="116" cy="30" r="18" fill="#c89068"/>
+          <circle cx="44" cy="30" r="11" fill="#e0a078"/><circle cx="116" cy="30" r="11" fill="#e0a078"/>
+          <ellipse cx="80" cy="72" rx="27" ry="23" fill="#ecc8a0"/>
+          <circle cx="67" cy="58" r="7" fill="#2a1a08"/><circle cx="93" cy="58" r="7" fill="#2a1a08"/>
+          <circle cx="69" cy="56" r="2.5" fill="white"/><circle cx="95" cy="56" r="2.5" fill="white"/>
+          <ellipse cx="80" cy="72" rx="7.5" ry="5.5" fill="#7a3010"/>
+          <path d="M74 79 Q80 87 86 79" stroke="#7a3010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="57" cy="72" r="11" fill="#e8436a" opacity=".33"/><circle cx="103" cy="72" r="11" fill="#e8436a" opacity=".33"/>
+          <ellipse cx="28" cy="128" rx="17" ry="33" fill="#c89068" transform="rotate(14,28,128)"/>
+          <ellipse cx="132" cy="128" rx="17" ry="33" fill="#c89068" transform="rotate(-14,132,128)"/>
+          <ellipse cx="58" cy="182" rx="19" ry="12" fill="#b07848"/><ellipse cx="102" cy="182" rx="19" ry="12" fill="#b07848"/>
+          <path d="M64 108 L80 117 L96 108 L80 100Z" fill="#e8436a"/><circle cx="80" cy="108" r="5.5" fill="#c0174a"/>
+        </svg>
+      </div>
+      <div class="bu-shadow"></div>
+      <div class="bu-tag">Ursinho Mozinhos 💕</div>
+    </div>
+    <div class="bu" style="transform:scale(1.08);">
+      <div class="bu-anim">
+        <svg width="150" height="175" viewBox="0 0 165 195">
+          <ellipse cx="82" cy="138" rx="55" ry="58" fill="#e0b080"/>
+          <ellipse cx="82" cy="155" rx="55" ry="40" fill="#e8436a" opacity=".18"/>
+          <ellipse cx="82" cy="144" rx="33" ry="37" fill="#f5d8b0"/>
+          <circle cx="82" cy="68" r="43" fill="#e0b080"/>
+          <circle cx="46" cy="33" r="17" fill="#d09858"/><circle cx="118" cy="33" r="17" fill="#d09858"/>
+          <circle cx="46" cy="33" r="11" fill="#e8b080"/><circle cx="118" cy="33" r="11" fill="#e8b080"/>
+          <ellipse cx="82" cy="74" rx="27" ry="22" fill="#f5d8b0"/>
+          <text x="67" y="66" font-size="13" text-anchor="middle">❤️</text>
+          <text x="97" y="66" font-size="13" text-anchor="middle">❤️</text>
+          <ellipse cx="82" cy="76" rx="7" ry="5" fill="#8a3818"/>
+          <path d="M76 83 Q82 91 88 83" stroke="#8a3818" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="59" cy="77" r="11" fill="#e8436a" opacity=".4"/><circle cx="105" cy="77" r="11" fill="#e8436a" opacity=".4"/>
+          <ellipse cx="29" cy="132" rx="17" ry="33" fill="#d09858" transform="rotate(18,29,132)"/>
+          <ellipse cx="135" cy="132" rx="17" ry="33" fill="#d09858" transform="rotate(-18,135,132)"/>
+          <text x="82" y="195" font-size="32" text-anchor="middle" fill="#e8436a">❤️</text>
+          <ellipse cx="59" cy="186" rx="18" ry="12" fill="#b07848"/><ellipse cx="105" cy="186" rx="18" ry="12" fill="#b07848"/>
+          <path d="M70 114 L82 122 L94 114 L82 106Z" fill="#ff6b9d"/><circle cx="82" cy="114" r="6" fill="#e8436a"/>
+        </svg>
+      </div>
+      <div class="bu-shadow"></div>
+      <div class="bu-tag">Ursinho Bolota 🎀</div>
+    </div>
+    <div class="bu">
+      <div class="bu-anim">
+        <svg width="140" height="165" viewBox="0 0 160 190">
+          <ellipse cx="80" cy="135" rx="50" ry="56" fill="#f0c090"/>
+          <ellipse cx="80" cy="140" rx="30" ry="35" fill="#f8d8b8"/>
+          <circle cx="80" cy="65" r="42" fill="#f0c090"/>
+          <circle cx="46" cy="32" r="16" fill="#d8a070"/><circle cx="114" cy="32" r="16" fill="#d8a070"/>
+          <circle cx="46" cy="32" r="10" fill="#e8b080"/><circle cx="114" cy="32" r="10" fill="#e8b080"/>
+          <ellipse cx="80" cy="72" rx="26" ry="22" fill="#f8d8b8"/>
+          <path d="M64 60 Q70 55 76 60" stroke="#5a2a08" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M84 60 Q90 55 96 60" stroke="#5a2a08" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <ellipse cx="80" cy="72" rx="7" ry="5" fill="#9a4818"/>
+          <path d="M70 80 Q80 92 90 80" stroke="#9a4818" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="57" cy="74" r="11" fill="#ff88b5" opacity=".44"/><circle cx="103" cy="74" r="11" fill="#ff88b5" opacity=".44"/>
+          <ellipse cx="30" cy="130" rx="16" ry="31" fill="#d8a070" transform="rotate(10,30,130)"/>
+          <ellipse cx="130" cy="130" rx="16" ry="31" fill="#d8a070" transform="rotate(-10,130,130)"/>
+          <ellipse cx="58" cy="182" rx="18" ry="12" fill="#c08858"/><ellipse cx="102" cy="182" rx="18" ry="12" fill="#c08858"/>
+          <path d="M48 100 Q80 110 112 100" stroke="#e8436a" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+          <line x1="85" y1="105" x2="90" y2="124" stroke="#c0174a" stroke-width="5" stroke-linecap="round"/>
+          <text x="80" y="100" font-size="13" text-anchor="middle">⭐</text>
+        </svg>
+      </div>
+      <div class="bu-shadow"></div>
+      <div class="bu-tag">Ursinho Momo 🐻</div>
+    </div>
+  </div>
+</div>
+
+<!-- COKE -->
+<div class="panel" id="panel-coke">
+  <button class="panel-close" onclick="closePanel('coke')" style="background:rgba(255,255,255,.15);color:white;border:1px solid rgba(255,255,255,.3)">✕</button>
+  <div class="panel-header">
+    <p class="panel-eyebrow">✦ gelada com amor ✦</p>
+    <h2 class="panel-title">Coca-Cola <strong>KS</strong> 🥤</h2>
+    <div class="panel-divider"></div>
+  </div>
+  <div class="bottles-row">
+    <div class="btl"><div class="btl-anim">
+      <svg width="76" height="205" viewBox="0 0 80 210">
+        <defs><linearGradient id="cg1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#aa0000"/><stop offset="35%" stop-color="#ee0000"/><stop offset="65%" stop-color="#cc0000"/><stop offset="100%" stop-color="#880000"/></linearGradient></defs>
+        <rect x="27" y="0" width="26" height="15" rx="5" fill="#999"/><rect x="29" y="2" width="22" height="11" rx="4" fill="#bbb"/>
+        <path d="M29 15 Q23 28 18 43 L62 43 Q57 28 51 15Z" fill="#cc0000"/>
+        <rect x="10" y="43" width="60" height="136" rx="12" fill="url(#cg1)"/>
+        <rect x="15" y="48" width="13" height="124" rx="6.5" fill="rgba(255,255,255,.22)"/>
+        <rect x="12" y="68" width="56" height="88" rx="7" fill="white" opacity=".96"/>
+        <rect x="12" y="68" width="56" height="4" rx="2" fill="#cc0000"/><rect x="12" y="152" width="56" height="4" rx="2" fill="#cc0000"/>
+        <text x="40" y="95" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#cc0000" text-anchor="middle">Coca</text>
+        <text x="40" y="108" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#cc0000" text-anchor="middle">-Cola</text>
+        <circle cx="40" cy="132" r="13" fill="#cc0000"/><circle cx="40" cy="132" r="10" fill="#ee2222"/>
+        <text x="40" y="136" font-family="Arial" font-size="11" font-weight="bold" fill="white" text-anchor="middle">KS</text>
+        <rect x="10" y="170" width="60" height="14" rx="8" fill="#aa0000"/>
+        <circle cx="34" cy="56" r="3.5" fill="rgba(255,255,255,.35)"/><circle cx="46" cy="49" r="2.5" fill="rgba(255,255,255,.28)"/>
+      </svg>
+    </div><div class="btl-tag">Motocas 🥤</div></div>
+    <div class="btl" style="transform:scale(1.12)"><div class="btl-anim">
+      <svg width="82" height="215" viewBox="0 0 85 220">
+        <defs><linearGradient id="cg2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#bb0000"/><stop offset="25%" stop-color="#ff2222"/><stop offset="55%" stop-color="#dd0000"/><stop offset="100%" stop-color="#990000"/></linearGradient></defs>
+        <rect x="25" y="0" width="35" height="18" rx="6" fill="#cc0000"/><rect x="27" y="2" width="31" height="14" rx="5" fill="#ff2222"/>
+        <rect x="30" y="4" width="25" height="8" rx="4" fill="rgba(255,255,255,.22)"/>
+        <path d="M27 18 Q20 32 15 48 L70 48 Q65 32 58 18Z" fill="#cc0000"/>
+        <rect x="8" y="48" width="69" height="144" rx="14" fill="url(#cg2)"/>
+        <rect x="14" y="54" width="15" height="132" rx="7.5" fill="rgba(255,255,255,.22)"/>
+        <rect x="11" y="74" width="63" height="96" rx="8" fill="white" opacity=".97"/>
+        <rect x="11" y="74" width="63" height="5" rx="2" fill="#cc0000"/><rect x="11" y="165" width="63" height="5" rx="2" fill="#cc0000"/>
+        <text x="42" y="102" font-family="Georgia,serif" font-size="10" font-weight="bold" fill="#cc0000" text-anchor="middle">Coca</text>
+        <text x="42" y="117" font-family="Georgia,serif" font-size="10" font-weight="bold" fill="#cc0000" text-anchor="middle">-Cola</text>
+        <circle cx="42" cy="144" r="14" fill="#cc0000"/><circle cx="42" cy="144" r="11" fill="#ff2222"/>
+        <text x="42" y="148" font-family="Arial" font-size="12" font-weight="bold" fill="white" text-anchor="middle">KS</text>
+        <rect x="8" y="183" width="69" height="16" rx="9" fill="#990000"/>
+        <circle cx="33" cy="60" r="4" fill="rgba(255,255,255,.35)"/><circle cx="48" cy="53" r="3" fill="rgba(255,255,255,.28)"/>
+      </svg>
+    </div><div class="btl-tag">Para Nós Dois 💕</div></div>
+    <div class="btl"><div class="btl-anim">
+      <svg width="76" height="205" viewBox="0 0 80 210">
+        <use href="#cg1"/>
+        <defs><linearGradient id="cg3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#aa0000"/><stop offset="35%" stop-color="#ee0000"/><stop offset="65%" stop-color="#cc0000"/><stop offset="100%" stop-color="#880000"/></linearGradient></defs>
+        <rect x="27" y="0" width="26" height="15" rx="5" fill="#888"/><rect x="29" y="2" width="22" height="11" rx="4" fill="#aaa"/>
+        <path d="M29 15 Q23 28 18 43 L62 43 Q57 28 51 15Z" fill="#cc0000"/>
+        <rect x="10" y="43" width="60" height="136" rx="12" fill="url(#cg3)"/>
+        <rect x="15" y="48" width="13" height="124" rx="6.5" fill="rgba(255,255,255,.22)"/>
+        <rect x="12" y="68" width="56" height="88" rx="7" fill="white" opacity=".96"/>
+        <rect x="12" y="68" width="56" height="4" rx="2" fill="#cc0000"/><rect x="12" y="152" width="56" height="4" rx="2" fill="#cc0000"/>
+        <text x="40" y="95" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#cc0000" text-anchor="middle">Coca</text>
+        <text x="40" y="108" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#cc0000" text-anchor="middle">-Cola</text>
+        <circle cx="40" cy="132" r="13" fill="#cc0000"/><circle cx="40" cy="132" r="10" fill="#ee2222"/>
+        <text x="40" y="136" font-family="Arial" font-size="11" font-weight="bold" fill="white" text-anchor="middle">KS</text>
+        <rect x="10" y="170" width="60" height="14" rx="8" fill="#aa0000"/>
+        <circle cx="35" cy="55" r="3" fill="rgba(255,255,255,.32)"/>
+      </svg>
+    </div><div class="btl-tag">Bolota 🍾</div></div>
+  </div>
+</div>
+
+<!-- APELIDOS -->
+<div class="panel" id="panel-apelidos">
+  <button class="panel-close" onclick="closePanel('apelidos')" style="background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.25)">✕</button>
+  <div class="panel-header">
+    <p class="panel-eyebrow" style="color:rgba(255,255,255,.45)">✦ apelidos com amor ✦</p>
+    <h2 class="panel-title" style="color:white">Meus Nomes <strong>Favoritos</strong> 🌹</h2>
+    <div class="panel-divider" style="background:linear-gradient(90deg,transparent,rgba(240,192,128,.7),transparent)"></div>
+  </div>
+  <div class="nicks-wrap">
+    <div class="np">🍑 Bolota</div>
+    <div class="np">🏍️ Motocas</div>
+    <div class="np">🍈 Mamão</div>
+    <div class="np">🎀 Mamão Redondo</div>
+    <div class="np">🌧️ Galochas</div>
+    <div class="np">💕 Mozinhos</div>
+    <div class="np">🌸 Mozi</div>
+    <div class="np">🐻 Momo</div>
+    <div class="np">✨ Mozi Mozi</div>
+  </div>
+</div>
+
+<!-- CARTA -->
+<div class="panel" id="panel-carta">
+  <button class="panel-close" onclick="closePanel('carta')">✕</button>
+  <div class="panel-header">
+    <p class="panel-eyebrow">✦ carta de amor ✦</p>
+    <h2 class="panel-title">Uma <strong>Carta</strong> Para Você 💌</h2>
+    <div class="panel-divider"></div>
+  </div>
+  <div class="letter-wrap">
+    <div class="letter">
+      <div class="letter-seal">💌</div>
+      <p class="letter-body">
+        Para o meu <strong>Bolota</strong>, <strong>Motocas</strong>,<br>
+        <strong>Mamão Redondo</strong>, <strong>Galochas</strong>,<br>
+        <strong>Mozinhos</strong>, <strong>Mozi</strong>, <strong>Momo</strong>, <strong>Mozi Mozi</strong>…<br><br>
+        Cada apelido é um pedacinho do meu coração<br>
+        que só você consegue preencher.<br><br>
+        Você é minha tulipa que não murcha,<br>
+        minha rosa que perfuma tudo,<br>
+        meu lírio que ilumina a escuridão,<br>
+        meu girassol que aquece os dias frios.<br><br>
+        Te amo do tamanho de um jardim infinito. 🌹🌷🌸🌻
+      </p>
+      <div class="letter-sig">Com todo o amor, sempre ❤️</div>
+    </div>
+  </div>
+</div>
+
+<!-- CORAÇÕES -->
+<div class="panel" id="panel-coracoes">
+  <button class="panel-close" onclick="closePanel('coracoes')">✕</button>
+  <div class="panel-header">
+    <p class="panel-eyebrow">✦ cheio de amor ✦</p>
+    <h2 class="panel-title">Cada <strong>Coração</strong> é Seu 💝</h2>
+    <div class="panel-divider"></div>
+  </div>
+  <div class="hearts-grid">
+    <div class="ht"><div class="hi">❤️</div><div class="hl">Te Amo</div></div>
+    <div class="ht"><div class="hi">💗</div><div class="hl">Carinho</div></div>
+    <div class="ht"><div class="hi">💕</div><div class="hl">Saudade</div></div>
+    <div class="ht"><div class="hi">💖</div><div class="hl">Paixão</div></div>
+    <div class="ht"><div class="hi">💝</div><div class="hl">Felicidade</div></div>
+    <div class="ht"><div class="hi">💞</div><div class="hl">Para Sempre</div></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+// ── LOADER
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('out'),2400);
+});
+
+// ── CURSOR
+const cdot=document.getElementById('cdot'),cring=document.getElementById('cring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cdot.style.left=mx+'px';cdot.style.top=my+'px'});
+(function lerpCursor(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;cring.style.left=rx+'px';cring.style.top=ry+'px';requestAnimationFrame(lerpCursor)})();
+document.querySelectorAll('.petal-arm.outer,.panel-close,.fc,.np,.ht,.btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cring.style.width='52px';cring.style.height='52px';cring.style.borderColor='#f0c080';cdot.style.background='#f0c080'});
+  el.addEventListener('mouseleave',()=>{cring.style.width='32px';cring.style.height='32px';cring.style.borderColor='#e8436a';cdot.style.background='#e8436a'});
+});
+
+// ── CANVAS PARTICLES
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});
+const emos=['💕','🌸','🌹','🌷','💗','✨','💫','🌺','❤️','💝','🌻'];
+const pts=Array.from({length:50},()=>({
+  x:Math.random()*canvas.width,y:Math.random()*canvas.height,
+  e:emos[Math.floor(Math.random()*emos.length)],
+  s:.6+Math.random()*1,vy:.25+Math.random()*.6,vx:(Math.random()-.5)*.3,
+  r:Math.random()*360,rv:(Math.random()-.5)*1.2,a:.1+Math.random()*.3
+}));
+(function ap(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.r+=p.rv;
+    if(p.y>canvas.height+50){p.y=-40;p.x=Math.random()*canvas.width}
+    ctx.save();ctx.globalAlpha=p.a;ctx.font=`${p.s*18}px serif`;
+    ctx.translate(p.x,p.y);ctx.rotate(p.r*Math.PI/180);ctx.fillText(p.e,-p.s*9,-p.s*9);ctx.restore();
+  });requestAnimationFrame(ap);
+})();
+
+// ── PETAL CLICK → OPEN PANEL
+document.querySelectorAll('.petal-arm.outer').forEach(arm=>{
+  arm.addEventListener('click',function(){
+    const id=this.dataset.panel;
+    const panel=document.getElementById('panel-'+id);
+    // get petal center position on screen
+    const r=this.querySelector('.petal-vis').getBoundingClientRect();
+    const ox=((r.left+r.right)/2/window.innerWidth*100)+'%';
+    const oy=((r.top+r.bottom)/2/window.innerHeight*100)+'%';
+    panel.style.setProperty('--ox',ox);
+    panel.style.setProperty('--oy',oy);
+    panel.classList.add('open');
+    document.body.style.overflow='hidden';
+    // sparkle burst
+    spawnBurst(r.left+r.width/2,r.top+r.height/2,12);
+  });
+});
+
+function closePanel(id){
+  const p=document.getElementById('panel-'+id);
+  p.classList.remove('open');
+  setTimeout(()=>{p.scrollTop=0},700);
+}
+
+// ── PETAL BURST
+const petalE=['💕','🌸','🌹','💗','✨','🌷','❤️','💫','🎀'];
+function spawnBurst(x,y,n=10){
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');
+    el.className='burst';el.textContent=petalE[Math.floor(Math.random()*petalE.length)];
+    const a=(i/n)*Math.PI*2,d=50+Math.random()*90;
+    el.style.left=x+'px';el.style.top=y+'px';
+    el.style.setProperty('--tx',Math.cos(a)*d+'px');
+    el.style.setProperty('--ty',Math.sin(a)*d+'px');
+    el.style.setProperty('--tr',(Math.random()-.5)*360+'deg');
+    el.style.fontSize=(.8+Math.random()*.6)+'rem';
+    document.body.appendChild(el);setTimeout(()=>el.remove(),800);
+  }
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.petal-arm')&&!e.target.closest('.panel-close'))
+    spawnBurst(e.clientX,e.clientY,7);
+});
+
+// ── FLOWER SCALE
+function scaleFlower(){
+  const vm=Math.min(window.innerWidth,window.innerHeight);
+  const s=Math.min(1,vm*.88/540);
+  document.getElementById('flower-stage').style.transform=`scale(${s})`;
+}
+scaleFlower();window.addEventListener('resize',scaleFlower);
+
+// ── SUBTLE FLOWER SWAY
+const stage=document.getElementById('flower-stage');
+let sAngle=0;
+(function sway(){
+  sAngle+=.003;
+  const s=Math.min(1,Math.min(window.innerWidth,window.innerHeight)*.88/540);
+  stage.style.transform=`scale(${s}) rotate(${Math.sin(sAngle)*1.5}deg)`;
+  requestAnimationFrame(sway);
+})();
+
+// ── NICK PILL HOVER HEARTS
+document.querySelectorAll('.np').forEach(p=>{
+  p.addEventListener('mouseenter',function(){
+    const h=document.createElement('span');
+    h.textContent='💗';h.style.cssText='position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:1rem;pointer-events:none;animation:lbFade .8s ease forwards;z-index:10';
+    this.style.position='relative';this.appendChild(h);setTimeout(()=>h.remove(),800);
+  });
+});
+
+// ── BEAR WOBBLE ON HOVER
+document.querySelectorAll('.bu').forEach(b=>{
+  b.addEventListener('mouseenter',()=>{
+    const a=b.querySelector('.bu-anim');
+    a.style.animation='none';setTimeout(()=>a.style.animation='',50);
+  });
+});
+</script>
+</body>
+</html>
